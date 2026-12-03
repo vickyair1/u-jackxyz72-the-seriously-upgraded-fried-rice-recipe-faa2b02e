@@ -8,23 +8,22 @@ import os
 from pathlib import Path
 
 RECIPE = (
-    "Smoky Chorizo-Charred Tomato Fried Rice (serves 2, 25 min)\n"
+    "Duck-Fat Black-Garlic Fried Rice (serves 2, 25 min)\n"
     "Rice: 400g cooked, day-old/tray-dried 30 min.\n"
-    "Sauce: 200g cherry tomatoes halved, 1 tsp smoked paprika, 1 tbsp sherry vinegar, 1/2 tsp salt.\n"
-    "Protein: 90g chorizo (paprika sausage), 1cm dice.\n"
-    "Vegetables: 80g peas.\n"
-    "Egg: 2 beaten, pinch salt.\n"
-    "Aromatics: 3 garlic cloves, 1 shallot diced, 1/2 lemon zested, 1 tbsp oil.\n"
-    "Steps: 1) Med-high: chorizo+oil 3 min, crisp, red fat renders; out, save fat. "
-    "2) High: tomatoes cut-down 4 min charred; mash paprika/salt in, 2 min thick jam; garlic+shallot 1 min. "
-    "3) Medium: jam aside, eggs 40 sec ribbons; out. "
-    "4) High: rice, press 2 min, toasted; toss 2 min jam/peas/chorizo. "
-    "5) Off heat: egg/vinegar/zest in; serve.\n"
-    "Variations (no chorizo): A) prawns 150g 1 min/side + saffron pinch in jam. "
-    "B) mushrooms 200g browned 5 min + chickpeas 100g.\n"
-    "Tips: 1) Separate: dry rice; wet steams/clumps. "
-    "2) Smoky: thin layer, no crowding: contact toasts. "
-    "3) Never soggy: jam not liquid; acid off heat; serve uncovered."
+    "Sauce: 1 tbsp soy, 1 tsp black vinegar, 1 tsp honey, 1/2 tsp white pepper.\n"
+    "Protein: duck breast 180g skin-on, scored, 1cm dice.\n"
+    "Vegetables: 100g cabbage 2cm, 60g pickled mustard greens, rinsed.\n"
+    "Egg: 2 beaten + 1 yolk, pinch salt.\n"
+    "Aromatics: 4 black garlic (sweet, soft), mashed; 2 garlic sliced; 3 spring onions; 1 lime.\n"
+    "Steps: 1) Cold pan skin-down, med 6 min: skin crisp, fat renders; meat 1 min; chop skin/meat. "
+    "2) High, 1 tbsp fat: cabbage press 60 sec, charred; out. "
+    "3) Med: eggs 30 sec ribbons; out. "
+    "4) High, 1 tbsp fat: garlics 30 sec; rice press 2 min; toss 90 sec. "
+    "5) Sauce round edge 20 sec caramel; toss 30 sec veg/meat/egg; skin/onion/lime top.\n"
+    "Variations: A) chicken thigh 180g skin-on, same. B) mushrooms 200g browned 5 min + tofu 100g.\n"
+    "Tips: 1) Separate: dry rice, thin layer; wet steams. "
+    "2) Smoky: duck fat, charred cabbage, caramel edge. "
+    "3) Never soggy: pickle drained, sauce tiny."
 )
 
 
@@ -37,27 +36,35 @@ def validate(recipe: str) -> None:
     for marker in ("TODO", "TBD", "placeholder", "lorem"):
         assert marker.lower() not in recipe.lower(), f"placeholder text: {marker}"
     required = [
-        # servings + total time, and the rice base with its drying prep
         "serves 2, 25 min", "400g cooked", "day-old/tray-dried 30 min",
-        # exact amounts: sauce, protein, vegetables, egg, aromatics
-        "Sauce:", "200g cherry tomatoes", "1 tsp smoked paprika",
-        "1 tbsp sherry vinegar", "1/2 tsp salt",
-        "Protein:", "90g chorizo", "1cm dice",
-        "Vegetables:", "80g peas",
+        "Sauce:", "1 tbsp soy", "1 tsp black vinegar", "1 tsp honey",
+        "1/2 tsp white pepper",
+        "Protein:", "duck breast 180g", "skin-on",
+        "Vegetables:", "100g cabbage", "60g pickled mustard greens",
         "Egg:", "2 beaten",
-        "Aromatics:", "3 garlic cloves", "1 shallot diced", "1/2 lemon zested",
-        # timed steps with heat levels
-        "Steps:", "Med-high:", "High:", "Medium:", "Off heat:",
-        "3 min", "4 min", "2 min", "40 sec", "1 min",
-        # two variations, three separate/smoky/never-soggy tips
-        "Variations", "A)", "B)", "Tips:", "1) Separate:", "2) Smoky:", "3) Never soggy:",
+        "Aromatics:", "4 black garlic", "2 garlic sliced", "3 spring onions",
+        "Steps:", "med 6 min", "High", "60 sec", "30 sec", "2 min", "90 sec",
+        "20 sec caramel",
+        "Variations:", "A)", "B)", "Tips:", "1) Separate:", "2) Smoky:",
+        "3) Never soggy:",
     ]
     for needle in required:
         assert needle in recipe, f"missing required section: {needle!r}"
 
 
-def main() -> None:
+def _self_test() -> None:
+    """Negative tests: the validator must reject broken recipes."""
     validate(RECIPE)
+    for broken in ("", "x" * 1001, RECIPE.replace("Tips:", "Notes:")):
+        try:
+            validate(broken)
+        except AssertionError:
+            continue
+        raise AssertionError("validator accepted a broken recipe")
+
+
+def main() -> None:
+    _self_test()
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_text(RECIPE, encoding="utf-8")
